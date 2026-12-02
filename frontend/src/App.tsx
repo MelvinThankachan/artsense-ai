@@ -1,4 +1,10 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import {
   Upload,
   Sparkles,
@@ -15,7 +21,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+// import { Progress } from "@/components/ui/progress";
+import { ModeToggle } from "./components/ui/mode-toggle";
+import { LabeledProgress } from "@/components/ui/labeled-progress";
+import { applyPaintingTheme, resetPaintingTheme } from "@/lib/extract-theme";
 
 const API_URL = "http://127.0.0.1:8000/api/classify/";
 
@@ -41,15 +50,27 @@ export default function App() {
   const [results, setResults] = useState<PredictionResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (results && window.innerWidth < 1024) {
+      resultsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [results]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const objectUrl = URL.createObjectURL(file);
     setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setPreviewUrl(objectUrl);
     setResults(null);
     setError("");
+    applyPaintingTheme(objectUrl);
   };
 
   const handleClassify = async (e: FormEvent) => {
@@ -88,24 +109,32 @@ export default function App() {
   const hasResults = Boolean(results);
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-8 text-slate-900">
+    <div className="min-h-screen bg-background py-10 px-4 sm:px-8 text-foreground transition-colors duration-300">
       <div
         className={`mx-auto space-y-8 transition-all duration-300 ${
           hasResults ? "max-w-6xl" : "max-w-2xl"
         }`}
       >
         {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-medium">
-            <Palette className="w-3.5 h-3.5" />
-            <span>SigLIP2 · 137 WikiArt Movements</span>
+        <Card className="relative">
+          <div className="absolute top-4 right-4">
+            <ModeToggle />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">ArtSense AI</h1>
-          <p className="text-slate-500 text-sm">
-            Upload a painting to identify its broad artistic era and specific
-            movement
-          </p>
-        </div>
+
+          <CardHeader className="text-center space-y-2 pt-10 sm:pt-6">
+            <div className="mx-auto inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-medium">
+              <Palette className="w-3.5 h-3.5" />
+              <span>SigLIP2 · 137 WikiArt Movements</span>
+            </div>
+            <CardTitle className="text-3xl font-bold tracking-tight">
+              ArtSense AI
+            </CardTitle>
+            <CardDescription className="text-muted-foreground text-sm">
+              Upload a painting to identify its broad artistic era and specific
+              movement
+            </CardDescription>
+          </CardHeader>
+        </Card>
 
         {/* Dynamic Layout: Centered single-column before prediction, 2-column split after */}
         <div
@@ -130,7 +159,7 @@ export default function App() {
                   onSubmit={handleClassify}
                   className="flex flex-col flex-1 justify-between space-y-4"
                 >
-                  <label className="flex flex-col flex-1 items-center justify-center border-2 border-dashed border-slate-300 rounded-lg p-6 cursor-pointer hover:border-slate-500 hover:bg-slate-50/80 transition">
+                  <label className="flex flex-col flex-1 items-center justify-center border-2 border-dashed border-border rounded-lg p-6 cursor-pointer hover:border-primary/60 hover:bg-muted/50 transition-colors">
                     <input
                       type="file"
                       accept="image/*"
@@ -138,24 +167,24 @@ export default function App() {
                       className="hidden"
                     />
                     {previewUrl ? (
-                      <div className="space-y-3 text-center">
+                      <div className="space-y-3 text-center my-auto">
                         <img
                           src={previewUrl}
                           alt="Selected artwork"
-                          className="max-h-80 mx-auto rounded-md object-contain shadow-sm"
+                          className="max-h-96 mx-auto rounded-md object-contain shadow-sm"
                         />
-                        <p className="text-xs text-slate-500 flex items-center justify-center gap-1.5">
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
                           <ImageIcon className="w-3.5 h-3.5" />
                           {selectedFile?.name} (click to change)
                         </p>
                       </div>
                     ) : (
                       <div className="text-center space-y-2 py-8">
-                        <Upload className="w-8 h-8 mx-auto text-slate-400" />
-                        <p className="text-sm font-medium text-slate-700">
+                        <Upload className="w-8 h-8 mx-auto text-muted-foreground" />
+                        <p className="text-sm font-medium text-foreground">
                           Click to choose an artwork image
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-muted-foreground">
                           Supports oil paintings, sketches, prints, and digital
                           art
                         </p>
@@ -165,7 +194,7 @@ export default function App() {
 
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="w-full cursor-pointer disabled:pointer-events-auto disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:border disabled:border-border"
                     disabled={!selectedFile || loading}
                   >
                     <Sparkles className="w-4 h-4 mr-2" />
@@ -177,8 +206,8 @@ export default function App() {
 
             {/* Error Alert */}
             {error && (
-              <Card className="border-red-200 bg-red-50">
-                <CardContent className="pt-6 flex items-center gap-2 text-red-700 text-sm">
+              <Card className="border-destructive/50 bg-destructive/10">
+                <CardContent className="pt-6 flex items-center gap-2 text-destructive text-sm">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{error}</span>
                 </CardContent>
@@ -188,17 +217,25 @@ export default function App() {
 
           {/* Right Column: Prediction Results (Appears once results exist) */}
           {results && (
-            <div className="space-y-6">
+            <div
+              ref={resultsRef}
+              className="flex flex-col justify-between space-y-6 h-full scroll-mt-6"
+            >
               {/* Primary Era Highlight */}
-              <Card className="border-slate-900/15 bg-white">
+              <Card className="bg-primary text-primary-foreground border-primary shadow-md">
                 <CardHeader className="text-center pb-4">
                   <div className="mx-auto mb-1">
-                    <Badge variant="default">Primary Art Era</Badge>
+                    <Badge
+                      variant="secondary"
+                      className="bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/20 border-transparent"
+                    >
+                      Primary Art Era
+                    </Badge>
                   </div>
-                  <CardTitle className="text-2xl">
+                  <CardTitle className="text-2xl text-primary-foreground">
                     {results.broad_eras[0].era}
                   </CardTitle>
-                  <CardDescription className="text-base font-semibold text-slate-800">
+                  <CardDescription className="text-base font-semibold text-primary-foreground/85">
                     {results.broad_eras[0].confidence}% Aggregated Confidence
                   </CardDescription>
                 </CardHeader>
@@ -214,17 +251,14 @@ export default function App() {
                     Combined probability across related historical movements
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-3">
                   {results.broad_eras.map((item) => (
-                    <div key={item.era} className="space-y-1.5">
-                      <div className="flex justify-between text-sm">
-                        <span className="font-medium">{item.era}</span>
-                        <span className="text-slate-600 font-semibold">
-                          {item.confidence}%
-                        </span>
-                      </div>
-                      <Progress value={Math.min(item.confidence, 100)} />
-                    </div>
+                    <LabeledProgress
+                      key={item.era}
+                      value={item.confidence}
+                      label={item.era}
+                      displayValue={`${item.confidence}%`}
+                    />
                   ))}
                 </CardContent>
               </Card>
@@ -239,29 +273,19 @@ export default function App() {
                     Bars scaled relative to the top sub-style match
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-3">
                   {results.top_styles.map((item) => {
                     const relativeWidth =
                       (item.confidence / results.top_styles[0].confidence) *
                       100;
                     return (
-                      <div key={item.style} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-sm gap-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-medium">{item.style}</span>
-                            <Badge
-                              variant="secondary"
-                              className="text-xs font-normal"
-                            >
-                              {item.era}
-                            </Badge>
-                          </div>
-                          <span className="text-slate-600 font-semibold shrink-0">
-                            {item.confidence}%
-                          </span>
-                        </div>
-                        <Progress value={relativeWidth} />
-                      </div>
+                      <LabeledProgress
+                        key={item.style}
+                        value={relativeWidth}
+                        label={item.style}
+                        sublabel={item.era}
+                        displayValue={`${item.confidence}%`}
+                      />
                     );
                   })}
                 </CardContent>
