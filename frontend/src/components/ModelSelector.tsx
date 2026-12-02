@@ -22,12 +22,12 @@ export type ClassificationModel = {
 const MODELS: ClassificationModel[] = [
   {
     id: "wikistyle",
-    name: "WikiStyle · SigLIP2",
+    name: "WikiArt Style AI",
     icon: Sparkles,
   },
   {
     id: "custom",
-    name: "Custom ViT",
+    name: "Custom Model",
     icon: Cpu,
     disabled: true,
     badge: "Soon",

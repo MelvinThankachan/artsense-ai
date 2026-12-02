@@ -7,7 +7,7 @@ type LabeledProgressProps = {
   sublabel?: string;
   displayValue?: string;
   className?: string;
-}
+};
 
 export function LabeledProgress({
   value,
@@ -29,12 +29,12 @@ export function LabeledProgress({
   }, [clampedValue]);
 
   const renderCenteredContent = (isFilledLayer: boolean) => (
-    <div className="flex items-center justify-center gap-2 px-4 text-sm select-none truncate">
+    <div className="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 text-xs sm:text-sm select-none w-full overflow-hidden">
       <span className="font-semibold truncate">{label}</span>
       {sublabel && (
         <span
           className={cn(
-            "text-xs px-2 py-0.5 rounded-full shrink-0",
+            "hidden sm:inline-block text-xs px-2 py-0.5 rounded-full shrink-0",
             isFilledLayer
               ? "bg-primary-foreground/20 text-primary-foreground"
               : "bg-background/80 text-muted-foreground border border-border/50",
