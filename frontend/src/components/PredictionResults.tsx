@@ -10,9 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { LabeledProgress } from "@/components/ui/labeled-progress";
 import { type PredictionResponse } from "@/types/classification";
 
-interface PredictionResultsProps {
+type PredictionResultsProps = {
   results: PredictionResponse;
-}
+};
 
 export const PredictionResults = forwardRef<
   HTMLDivElement,

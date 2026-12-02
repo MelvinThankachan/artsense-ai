@@ -8,8 +8,8 @@ import {
 import { HeaderCard } from "@/components/HeaderCard";
 import { ArtworkUploadCard } from "@/components/ArtworkUploadCard";
 import { PredictionResults } from "@/components/PredictionResults";
-import { applyPaintingTheme } from "@/lib/extract-theme";
 import { type PredictionResponse } from "@/types/classification";
+import { applyPaintingTheme, resetPaintingTheme } from "@/lib/extract-theme";
 
 const API_URL = "http://127.0.0.1:8000/api/classify/";
 
@@ -30,9 +30,11 @@ export default function App() {
     }
   }, [results]);
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processFile = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setError("Please upload a valid image file (JPG, PNG, or WEBP).");
+      return;
+    }
 
     const objectUrl = URL.createObjectURL(file);
     setSelectedFile(file);
@@ -40,6 +42,20 @@ export default function App() {
     setResults(null);
     setError("");
     applyPaintingTheme(objectUrl);
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) processFile(file);
+    e.target.value = "";
+  };
+
+  const handleReset = () => {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setResults(null);
+    setError("");
+    resetPaintingTheme();
   };
 
   const handleClassify = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -81,7 +97,7 @@ export default function App() {
     <div className="min-h-screen bg-background py-10 px-4 sm:px-8 text-foreground transition-colors duration-300">
       <div
         className={`mx-auto space-y-8 transition-all duration-300 ${
-          hasResults ? "max-w-6xl" : "max-w-2xl"
+          hasResults ? "max-w-6xl" : "max-w-4xl"
         }`}
       >
         <HeaderCard />
@@ -97,8 +113,11 @@ export default function App() {
             selectedFile={selectedFile}
             previewUrl={previewUrl}
             loading={loading}
+            hasResults={hasResults}
             error={error}
             onFileChange={handleFileChange}
+            onFileDrop={processFile}
+            onReset={handleReset}
             onSubmit={handleClassify}
           />
 

@@ -1,15 +1,15 @@
-export interface BroadEra {
+export type BroadEra = {
   era: string;
   confidence: number;
-}
+};
 
-export interface SubStyle {
+export type SubStyle = {
   style: string;
   era: string;
   confidence: number;
-}
+};
 
-export interface PredictionResponse {
+export type PredictionResponse = {
   broad_eras: BroadEra[];
   top_styles: SubStyle[];
-}
+};
